@@ -7,6 +7,7 @@ import passport from "passport"
 import { Strategy as GoogleStrategy } from "passport-google-oauth20"
 import config from "./config/config.js";
 import ProductRouter from "./router/product.route.js";
+import cartRouter from "./router/cart.router.js";
 
 
 const app = express();
@@ -42,7 +43,7 @@ passport.use(
 
 app.use("/api/auth", Authrouter);
 app.use("/api/product",ProductRouter)
-app
+app.use("/api/cart",cartRouter)
 
 
 export default app;

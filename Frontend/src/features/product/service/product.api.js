@@ -33,3 +33,10 @@ export async function getProductDetails(productId) {
 
     return response.data
 }
+
+export async function addProductVariants(productId, payload) {
+    const response = await productApi.post(`/${productId}/variants`, payload);
+    
+    console.log(response.data);   
+    return response.data;
+}

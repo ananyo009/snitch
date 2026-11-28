@@ -182,7 +182,7 @@ const ProductCard = ({ product }) => {
     : "—";
 
   return (
-    <div onClick={()=>navigate(`/seller/productDetails/${product._id}`)} className="rounded-xl border border-[var(--card-border)] bg-[var(--bg-main)] overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+    <div onClick={()=>navigate(`/seller/productDetails/${product._id}/variants`)} className="rounded-xl border border-[var(--card-border)] bg-[var(--bg-main)] overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
       <ImageSlider images={product.images} />
 
       <div className="p-5 flex flex-col gap-4 flex-1">
@@ -389,7 +389,7 @@ const ViewProduct = () => {
                     <p className="text-xs text-[var(--text-muted)] mt-1">Create your first product to see it here.</p>
                   </div>
                   <Link
-                    to="/products/create"
+                    to="/seller/create"
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--btn-bg)] text-[var(--btn-text)] px-5 py-2.5 text-xs font-semibold tracking-wide hover:bg-[var(--btn-hover)] transition-colors"
                   >
                     <PlusIcon />

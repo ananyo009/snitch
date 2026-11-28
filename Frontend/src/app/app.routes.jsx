@@ -6,6 +6,8 @@ import ViewProduct from "../features/product/pages/ViewProduct.jsx";
 import Protected from "../component/Protected.jsx";
 import Home from "../features/product/pages/Home.jsx";
 import ProductDetails from "../features/product/pages/ProductDetails.jsx";
+import SellerProductDetails from "../features/product/pages/SellerProductDetails.jsx";
+import Cart from "../features/cart/pages/Cart.jsx";
 
 
 export const router = createBrowserRouter([
@@ -16,14 +18,19 @@ export const router = createBrowserRouter([
     }, {
         path: "/details/:id",
         element:<ProductDetails/>
-    },
-    
+    },  
     {
         path: "/register",
         element:<Register/>
     }, {
         path: "/login",
         element:<Login/>
+    },
+    {
+        path: "/cart",
+        element:<Protected role="buyer">
+            <Cart/>
+        </Protected>
     },
     {
         path: "/seller",
@@ -39,6 +46,10 @@ export const router = createBrowserRouter([
                 element: <Protected role="seller">
                     <ViewProduct />
                 </Protected> 
+            },
+            {
+                path: "/seller/productDetails/:id/variants",
+                element:<SellerProductDetails/>
             }
         ]
     }

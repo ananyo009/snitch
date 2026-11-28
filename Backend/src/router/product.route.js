@@ -1,7 +1,7 @@
 import express from "express"
 import { sellerAuthenticate } from "../middleware/auth.middleware.js";
 import multer, { memoryStorage } from "multer";
-import { createProduct, getProductBySeller , getAllProduct, getProductDetails } from "../controller/product.controller.js";
+import { createProduct, getProductBySeller , getAllProduct, getProductDetails, addProductVariants } from "../controller/product.controller.js";
 import { validationProduct } from "../validator/product.validator.js";
 
 const ProductRouter = express.Router();
@@ -30,5 +30,7 @@ ProductRouter.get("/seller", sellerAuthenticate, getProductBySeller)
 ProductRouter.get("/getProducts", getAllProduct)
 
 ProductRouter.get("/details/:id", getProductDetails)
+
+ProductRouter.post("/:productId/variants", sellerAuthenticate ,upload.array("images",7), addProductVariants)
 
 export default ProductRouter

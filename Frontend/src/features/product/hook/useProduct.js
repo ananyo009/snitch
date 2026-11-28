@@ -1,4 +1,4 @@
-import { createProduct, getSellerProduct, getAllProducts, getProductDetails } from "../service/product.api.js"
+import { createProduct, getSellerProduct, getAllProducts, getProductDetails, addProductVariants} from "../service/product.api.js"
 import { useDispatch} from "react-redux";
 import { setSellerProduct, setProducts } from "../state/product.slice";
 
@@ -28,7 +28,13 @@ const useProduct = () => {
         return data.productDetails
     }
 
-    return {handleCreateProduct, handlegetSellerProduct, handlegetAllProducts , handleGetProductDetails} 
+    async function handleCreateProductVariants(productId, paylaod) {
+        const data = await addProductVariants(productId, paylaod)
+        
+        return data;
+    }
+
+    return {handleCreateProduct, handlegetSellerProduct, handlegetAllProducts , handleGetProductDetails, handleCreateProductVariants} 
 }
 
 export default useProduct

@@ -4,6 +4,8 @@ import { useSelector } from "react-redux";
 import useTheme from "../../../hooks/useTheme.js";
 import useProduct from "../hook/useProduct.js";
 import { useNavigate } from "react-router-dom";
+import useAuth from "../../auth/hook/useAuth.js";
+import useCart from "../../cart/hook/useCart.js";
 
 /* ─── Currency symbol map ─── */
 const CURRENCY_SYMBOL = { INR: "₹", USD: "$", EUR: "€", GBP: "£" };
@@ -174,14 +176,7 @@ const ImageSlider = ({ images }) => {
 const ProductCard = ({ product, index }) => {
   const navigate = useNavigate();
   const [liked, setLiked] = useState(false);
-  const [addedToCart, setAddedToCart] = useState(false);
   const symbol = CURRENCY_SYMBOL[product.price?.currency] ?? product.price?.currency ?? "";
-
-  const handleAddToCart = (e) => {
-    e.preventDefault();
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 2000);
-  };
 
   return (
     <div onClick={()=>navigate(`/details/${product._id}`)}
@@ -233,19 +228,6 @@ const ProductCard = ({ product, index }) => {
           </span>
         </div>
 
-        {/* Add to Cart */}
-        <button
-          type="button"
-          id={`add-to-cart-${product._id}`}
-          onClick={handleAddToCart}
-          className={`mt-auto w-full py-2.5 px-4 rounded-xl border-none cursor-pointer text-xs font-bold tracking-[0.08em] uppercase flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-[0.97] ${
-            addedToCart
-              ? "bg-green-500 text-white scale-[0.97]"
-              : "bg-[var(--btn-bg)] text-[var(--btn-text)] hover:bg-[var(--btn-hover)]"
-          }`}
-        >
-          {addedToCart ? <><span>✓</span> Added!</> : <><CartIcon /> Add to Cart</>}
-        </button>
       </div>
     </div>
   );
@@ -291,14 +273,22 @@ const EmptyState = ({ query }) => (
 
 /* ══════════════════════ HOME ══════════════════════ */
 const Home = () => {
+  const { handlegetMe } = useAuth();
   const { darkMode, toggleTheme } = useTheme();
   const { handlegetAllProducts } = useProduct();
+  const { handleGetCartItems } = useCart();
   const products = useSelector((state) => state.product.products);
+  const cartItems = useSelector((state) => state.cart?.items || []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
   const [scrolled, setScrolled] = useState(false);
+  const user = useSelector((state) => state.auth.user);
+  const cartItemCount = cartItems.reduce(
+    (total, item) => total + (Number(item?.quantity) || 1),
+    0
+  );
 
   /* Fetch all products on mount */
   useEffect(() => {
@@ -306,6 +296,7 @@ const Home = () => {
       try {
         setLoading(true);
         await handlegetAllProducts();
+        await handlegetMe();
       } catch (err) {
         setError(err?.response?.data?.message || err.message || "Failed to load products.");
       } finally {
@@ -313,6 +304,14 @@ const Home = () => {
       }
     })();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!user) return;
+
+    handleGetCartItems().catch((err) => {
+      console.error("Failed to load cart count", err);
+    });
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* Navbar scroll effect */
   useEffect(() => {
@@ -372,10 +371,10 @@ const Home = () => {
               Shop
             </a>
             <Link to="/seller/view" className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors no-underline">
-              Sellers
+              {user?.role === "seller" ? "Seller" : null}
             </Link>
-            <Link to="/login" className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors no-underline">
-              Sign In
+            <Link to={user?"":"/login"} className="text-xs font-semibold tracking-[0.1em] uppercase text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors no-underline">
+              {user ? user.username : "Sign In"}
             </Link>
           </nav>
 
@@ -391,11 +390,17 @@ const Home = () => {
               {darkMode ? <SunIcon /> : <MoonIcon />}
             </button>
             <Link
-              to="/login"
+              to="/cart"
               id="home-cart-btn"
-              className="w-9 h-9 rounded-full border border-[var(--input-border)] bg-transparent flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--text-main)] transition-all duration-200 no-underline"
+              aria-label={`View cart${cartItemCount ? `, ${cartItemCount} items` : ""}`}
+              className="relative w-9 h-9 rounded-full border border-[var(--input-border)] bg-transparent flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--text-main)] transition-all duration-200 no-underline"
             >
               <CartIcon />
+              {cartItemCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[var(--btn-bg)] text-[var(--btn-text)] text-[9px] font-bold flex items-center justify-center leading-none">
+                  {cartItemCount}
+                </span>
+              )}
             </Link>
           </div>
         </div>

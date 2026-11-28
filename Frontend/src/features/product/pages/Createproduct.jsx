@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useTheme from "../../../hooks/useTheme.js";
 import useProduct from "../hook/useProduct.js";
@@ -159,7 +159,7 @@ const CreateProduct = () => {
       images.forEach((img) => payload.append("images", img.file));
       await new Promise((r) => setTimeout(r, 800));
       handleCreateProduct(payload)
-      navigate("/products");
+      navigate("/seller/view");
     } catch (err) {
       setError(err?.response?.data?.message || err.message || "Something went wrong.");
     } finally {
